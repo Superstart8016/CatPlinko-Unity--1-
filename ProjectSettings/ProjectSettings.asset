@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: a780d95cbc7a4e42ba35e5b3e20aad47
+  companyName: CatPlinko
+  productName: Cat Plinko
+  defaultScreenWidth: 800
+  defaultScreenHeight: 900
+  defaultScreenWidthWeb: 640
+  defaultScreenHeightWeb: 760
+  defaultIsNativeResolution: 0
+  fullscreenMode: 3
+  resizableWindow: 1
+  runInBackground: 0
+  colorSpace: 0
+  bundleVersion: 1.0
+  activeInputHandler: 0
