@@ -1,42 +1,37 @@
-﻿using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 public sealed class PlinkoInterface : MonoBehaviour
 {
-    [SerializeField] GameObject setup, game;
     [SerializeField] PlinkoBoard board;
     [SerializeField] KittenSpawner spawner;
     [SerializeField] InputField count;
-    [SerializeField] Button start, undo, drop, automatic;
-    [SerializeField] Button[] numbers;
-    [SerializeField] Text selection, range, status, score;
+    [SerializeField] Button undo, drop, automatic;
+    [SerializeField] Text score;
     [SerializeField] Text[] chips;
     [SerializeField] Text queueHeading;
     [SerializeField] Color automaticEnabledColor = new Color32(71, 111, 85, 255);
-    readonly List<int> chosen = new List<int>();
+    Button guidedMode, freeFallMode;
     Color automaticIdleColor;
-    bool valid;
     int landed;
 
     void Awake()
     {
-        game.SetActive(false);
-        setup.SetActive(true);
         count.SetTextWithoutNotify(board.Bottom.ToString());
-        count.onValueChanged.AddListener(ChangeBoard);
-        start.onClick.AddListener(Begin);
-        undo.onClick.AddListener(Undo);
+        count.onEndEdit.AddListener(ChangeBoard);
+        undo.onClick.AddListener(spawner.UndoWellSelection);
         drop.onClick.AddListener(spawner.Spawn);
         automatic.onClick.AddListener(ToggleAuto);
         automaticIdleColor = automatic.targetGraphic.color;
-        for (int i = 0; i < numbers.Length; i++)
-        {
-            int number = i + 1;
-            numbers[i].onClick.AddListener(() => Select(number));
-        }
-        ChangeBoard(count.text);
+        guidedMode = CreateModeButton("Ручная доводка", KittenSpawner.DropMode.Queue, 0);
+        freeFallMode = CreateModeButton("Свободное падение", KittenSpawner.DropMode.FreeFall, -26);
+        queueHeading.enabled = false;
+    }
+
+    void Start()
+    {
+        board.BindWellButtons(spawner);
+        RefreshQueue();
     }
 
     void OnEnable()
@@ -53,48 +48,45 @@ public sealed class PlinkoInterface : MonoBehaviour
 
     void ChangeBoard(string value)
     {
-        valid = int.TryParse(value, out int size) && size >= 3 && size <= 20;
-        if (valid) board.SetSize(size);
-        for (int i = 0; i < numbers.Length; i++)
-            numbers[i].gameObject.SetActive(valid && i < board.WellCount);
-        ShowSelection();
+        if (int.TryParse(value, out int size) && size >= 3 && size <= 20 && size != board.Bottom)
+        {
+            spawner.ResizeBoard(size);
+            board.BindWellButtons(spawner);
+            RefreshQueue();
+        }
+        count.SetTextWithoutNotify(board.Bottom.ToString());
     }
 
-    void Select(int number)
+    Button CreateModeButton(string label, KittenSpawner.DropMode mode, float y)
     {
-        chosen.Add(number);
-        ShowSelection();
-    }
-
-    void Undo()
-    {
-        if (chosen.Count > 0) chosen.RemoveAt(chosen.Count - 1);
-        ShowSelection();
-    }
-
-    void ShowSelection()
-    {
-        selection.text = chosen.Count == 0 ? "  Пока пусто" : "  " + string.Join("  ", chosen);
-        var rect = selection.rectTransform;
-        rect.sizeDelta = new Vector2(560, Mathf.Max(82, selection.preferredHeight + 8));
-        rect.anchoredPosition = new Vector2(0, rect.sizeDelta.y - 82);
-        bool fits = chosen.All(number => number <= board.WellCount);
-        start.interactable = valid && fits;
-        range.text = !valid ? "Введите число от 3 до 20" :
-            fits ? "Доступно лунок: " + board.WellCount : "Уберите недоступные номера стрелкой";
-    }
-
-    void Begin()
-    {
-        if (!start.interactable || !setup.activeSelf) return;
-        setup.SetActive(false);
-        game.SetActive(true);
-        spawner.Begin(chosen.Count == 0 ? Enumerable.Range(1, board.WellCount).ToArray() : chosen.ToArray());
+        var heading = queueHeading.rectTransform;
+        var button = Instantiate(automatic, heading, false);
+        button.name = label;
+        var rect = (RectTransform)button.transform;
+        rect.anchorMin = new Vector2(0, 1);
+        rect.anchorMax = new Vector2(1, 1);
+        rect.pivot = new Vector2(.5f, 1);
+        rect.sizeDelta = new Vector2(0, 24);
+        rect.anchoredPosition = new Vector2(0, y);
+        var caption = button.GetComponentInChildren<Text>();
+        caption.text = label;
+        caption.fontSize = 17;
+        var captionRect = caption.rectTransform;
+        captionRect.anchorMin = Vector2.zero;
+        captionRect.anchorMax = Vector2.one;
+        captionRect.offsetMin = Vector2.zero;
+        captionRect.offsetMax = Vector2.zero;
+        button.onClick.AddListener(() => spawner.SetMode(mode));
+        return button;
     }
 
     void RefreshQueue()
     {
-        queueHeading.text = spawner.IsFreeFall ? "Свободное падение" : "Очередь лунок";
+        guidedMode.targetGraphic.color = spawner.IsFreeFall ? automaticIdleColor : automaticEnabledColor;
+        freeFallMode.targetGraphic.color = spawner.IsFreeFall ? automaticEnabledColor : automaticIdleColor;
+        undo.gameObject.SetActive(!spawner.IsFreeFall);
+        undo.interactable = spawner.CanUndoSelection;
+        board.SetWellSelectionEnabled(!spawner.IsFreeFall);
         for (int i = 0; i < chips.Length; i++)
         {
             bool visible = i < spawner.SequenceLength;
@@ -107,7 +99,6 @@ public sealed class PlinkoInterface : MonoBehaviour
     {
         spawner.ToggleAuto();
         automatic.targetGraphic.color = spawner.Auto ? automaticEnabledColor : automaticIdleColor;
-        status.text = spawner.Auto ? "5 котиков/с" : "Ручная подача";
     }
 
     void OnLanded(int number)

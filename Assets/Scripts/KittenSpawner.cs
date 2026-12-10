@@ -16,7 +16,7 @@ public sealed class KittenSpawner : MonoBehaviour
     [SerializeField] DropMode mode;
     [SerializeField] PlinkoPhysicsBoard physicsBoard;
     readonly List<KittenRoute> flying = new List<KittenRoute>();
-    int[] sequence;
+    readonly List<int> selectedWells = new List<int>();
     int cursor, coat;
     float timer;
     DropMode displayedMode;
@@ -25,21 +25,60 @@ public sealed class KittenSpawner : MonoBehaviour
     public event Action QueueChanged;
     public bool Auto { get; private set; }
     public bool IsFreeFall => mode == DropMode.FreeFall;
-    public int SequenceLength => IsFreeFall ? 0 : sequence.Length;
-    public int Upcoming(int offset) => sequence[(cursor + offset) % sequence.Length];
+    public bool CanUndoSelection => !IsFreeFall && selectedWells.Count > 0;
+    int TargetCount => selectedWells.Count > 0 ? selectedWells.Count : board.WellCount;
+    public int SequenceLength => IsFreeFall ? 0 : TargetCount;
 
-    void Awake() => coat = UnityEngine.Random.Range(0, kittenPrefab.CoatCount);
-
-    public void Begin(int[] targets)
+    public int Upcoming(int offset)
     {
-        sequence = targets;
-        displayedMode = mode;
+        int index = (cursor + offset) % TargetCount;
+        return selectedWells.Count > 0 ? selectedWells[index] : index + 1;
+    }
+
+    public void SetMode(DropMode value)
+    {
+        mode = displayedMode = value;
         QueueChanged?.Invoke();
+    }
+
+    public void SelectWell(int number)
+    {
+        if (IsFreeFall || number < 1 || number > board.WellCount) return;
+        if (selectedWells.Count == 0) cursor = 0;
+        selectedWells.Add(number);
+        QueueChanged?.Invoke();
+    }
+
+    public void UndoWellSelection()
+    {
+        if (!CanUndoSelection) return;
+        selectedWells.RemoveAt(selectedWells.Count - 1);
+        if (cursor >= selectedWells.Count) cursor = 0;
+        QueueChanged?.Invoke();
+    }
+
+    internal void ResizeBoard(int size)
+    {
+        foreach (var kitten in flying)
+        {
+            kitten.gameObject.SetActive(false);
+            Destroy(kitten.gameObject);
+        }
+        flying.Clear();
+        physicsBoard.Clear();
+        board.SetSize(size);
+        selectedWells.RemoveAll(number => number > board.WellCount);
+        cursor = 0;
+    }
+
+    void Awake()
+    {
+        coat = UnityEngine.Random.Range(0, kittenPrefab.CoatCount);
+        displayedMode = mode;
     }
 
     public void Spawn()
     {
-        if (sequence == null) return;
         var kitten = Instantiate(kittenPrefab, kittens, false);
         int nextCoat = coat;
         coat = (coat + 1) % kittenPrefab.CoatCount;
@@ -49,7 +88,7 @@ public sealed class KittenSpawner : MonoBehaviour
             return;
         }
         int target = Upcoming(0);
-        cursor = (cursor + 1) % sequence.Length;
+        cursor = (cursor + 1) % TargetCount;
         kitten.Launch(board.Route(target), target, nextCoat, board.KittenSize);
         flying.Add(kitten);
         QueueChanged?.Invoke();
@@ -63,7 +102,7 @@ public sealed class KittenSpawner : MonoBehaviour
 
     void Update()
     {
-        if (sequence != null && displayedMode != mode)
+        if (displayedMode != mode)
         {
             displayedMode = mode;
             QueueChanged?.Invoke();

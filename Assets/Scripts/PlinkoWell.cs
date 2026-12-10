@@ -8,6 +8,7 @@ public sealed class PlinkoWell : MonoBehaviour
     [SerializeField] Color highlight = new Color32(108, 150, 79, 255);
     Color resting;
     float remaining;
+    Button selectionButton;
     internal Text NumberLabel => numberLabel;
 
     void Awake() => resting = face.color;
@@ -16,6 +17,19 @@ public sealed class PlinkoWell : MonoBehaviour
     {
         gameObject.name = "Лунка " + number;
         numberLabel.text = number.ToString();
+    }
+
+    internal void BindSelection(int number, KittenSpawner spawner)
+    {
+        selectionButton = gameObject.AddComponent<Button>();
+        selectionButton.targetGraphic = face;
+        selectionButton.onClick.AddListener(() => spawner.SelectWell(number));
+    }
+
+    internal void SetSelectionEnabled(bool enabled)
+    {
+        face.raycastTarget = enabled;
+        selectionButton.enabled = enabled;
     }
 
     public void Flash()

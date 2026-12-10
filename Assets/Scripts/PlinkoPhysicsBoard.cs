@@ -19,7 +19,17 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
     Transform world;
     PhysicsMaterial2D material;
     int builtSize;
-    internal float KittenSize => Mathf.Min(board.KittenSize, board.PegRowSpacing * .65f);
+    internal float KittenSize
+    {
+        get
+        {
+            float leftPeg = board.GetWellCenter(1) - board.PegSpacing;
+            float rightPeg = board.GetWellCenter(board.WellCount) + board.PegSpacing;
+            float edgeGap = Mathf.Min(leftPeg, board.BoardWidth - rightPeg) - board.PegRadius;
+            // Leave room to pass between the outermost peg and the side rail.
+            return Mathf.Min(Mathf.Min(board.KittenSize, board.PegRowSpacing * .65f), edgeGap - 2);
+        }
+    }
 
     internal void Spawn(RectTransform portrait, Action<int> landed)
     {
@@ -108,7 +118,7 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
 
     void OnDisable() => Clear();
 
-    void Clear()
+    internal void Clear()
     {
         active.Clear();
         if (world)

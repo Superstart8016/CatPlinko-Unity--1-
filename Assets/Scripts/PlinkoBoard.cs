@@ -127,4 +127,15 @@ public sealed class PlinkoBoard : MonoBehaviour
     }
 
     public void Flash(int number) => cups[number - 1].Flash();
+
+    internal void BindWellButtons(KittenSpawner spawner)
+    {
+        for (int i = 0; i < cups.Length; i++)
+            cups[i].BindSelection(i + 1, spawner);
+    }
+
+    internal void SetWellSelectionEnabled(bool enabled)
+    {
+        foreach (var cup in cups) cup.SetSelectionEnabled(enabled);
+    }
 }
