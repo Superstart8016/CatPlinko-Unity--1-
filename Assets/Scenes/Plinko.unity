@@ -764,7 +764,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "???????? ?????"
+  m_Text: "\u041E\u0442\u043C\u0435\u043D\u0438\u0442\u044C \u0432\u044B\u0431\u043E\u0440"
 --- !u!222 &349066927
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2658,18 +2658,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 20
-    m_FontStyle: 0
+    m_FontSize: 26
+    m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
     m_MaxSize: 40
-    m_Alignment: 3
+    m_Alignment: 5
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u0412 \u043B\u0443\u043D\u043A\u0430\u0445 \xB7 0"
+  m_Text: "\u0423\u043F\u0430\u043B\u043E: 0"
 --- !u!222 &854790160
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5227,7 +5227,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "??? (3?20)"
+  m_Text: "\u0420\u044F\u0434 (3\u201320)"
 --- !u!222 &1771615014
 CanvasRenderer:
   m_ObjectHideFlags: 0

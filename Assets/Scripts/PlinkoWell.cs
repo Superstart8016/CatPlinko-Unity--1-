@@ -4,7 +4,7 @@ using UnityEngine.UI;
 public sealed class PlinkoWell : MonoBehaviour
 {
     [SerializeField] Image face;
-    [SerializeField] Text numberLabel;
+    [SerializeField] Text numberLabel, landingCountLabel;
     [SerializeField] Color highlight = new Color32(108, 150, 79, 255);
     Color resting;
     float remaining;
@@ -31,6 +31,8 @@ public sealed class PlinkoWell : MonoBehaviour
         face.raycastTarget = enabled;
         selectionButton.enabled = enabled;
     }
+
+    internal void SetLandingCount(int count) => landingCountLabel.text = count.ToString();
 
     public void Flash()
     {

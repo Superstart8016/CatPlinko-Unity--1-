@@ -32,6 +32,7 @@ public sealed class PlinkoInterface : MonoBehaviour
     {
         board.BindWellButtons(spawner);
         RefreshQueue();
+        RefreshScore();
     }
 
     void OnEnable()
@@ -103,7 +104,10 @@ public sealed class PlinkoInterface : MonoBehaviour
 
     void OnLanded(int number)
     {
-        board.Flash(number);
-        score.text = "В лунках · " + ++landed;
+        board.RecordLanding(number);
+        landed++;
+        RefreshScore();
     }
+
+    void RefreshScore() => score.text = $"Упало: {landed}";
 }
