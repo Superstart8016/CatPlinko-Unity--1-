@@ -1,0 +1,33 @@
+﻿using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class PlinkoWell : MonoBehaviour
+{
+    [SerializeField] Image face;
+    [SerializeField] Text numberLabel;
+    [SerializeField] Color highlight = new Color32(108, 150, 79, 255);
+    Color resting;
+    float remaining;
+    internal Text NumberLabel => numberLabel;
+
+    void Awake() => resting = face.color;
+
+    public void SetNumber(int number)
+    {
+        gameObject.name = "Лунка " + number;
+        numberLabel.text = number.ToString();
+    }
+
+    public void Flash()
+    {
+        remaining = .25f;
+        face.color = highlight;
+    }
+
+    void Update()
+    {
+        if (remaining <= 0) return;
+        remaining = Mathf.Max(0, remaining - Time.deltaTime);
+        face.color = Color.Lerp(resting, highlight, remaining * 4);
+    }
+}
