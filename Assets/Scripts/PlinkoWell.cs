@@ -8,6 +8,7 @@ public sealed class PlinkoWell : MonoBehaviour
     [SerializeField] Color highlight = new Color32(108, 150, 79, 255);
     Color resting;
     float remaining;
+    int landingCount;
     Button selectionButton;
     internal Text NumberLabel => numberLabel;
 
@@ -32,10 +33,9 @@ public sealed class PlinkoWell : MonoBehaviour
         selectionButton.enabled = enabled;
     }
 
-    internal void SetLandingCount(int count) => landingCountLabel.text = count.ToString();
-
-    public void Flash()
+    internal void RecordLanding()
     {
+        landingCountLabel.text = (++landingCount).ToString();
         remaining = .25f;
         face.color = highlight;
     }

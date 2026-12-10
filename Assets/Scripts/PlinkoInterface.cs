@@ -52,6 +52,8 @@ public sealed class PlinkoInterface : MonoBehaviour
         if (int.TryParse(value, out int size) && size >= 3 && size <= 20 && size != board.Bottom)
         {
             spawner.ResizeBoard(size);
+            landed = 0;
+            RefreshScore();
             board.BindWellButtons(spawner);
             RefreshQueue();
         }
@@ -83,6 +85,7 @@ public sealed class PlinkoInterface : MonoBehaviour
 
     void RefreshQueue()
     {
+        spawner.RefreshGuides();
         guidedMode.targetGraphic.color = spawner.IsFreeFall ? automaticIdleColor : automaticEnabledColor;
         freeFallMode.targetGraphic.color = spawner.IsFreeFall ? automaticEnabledColor : automaticIdleColor;
         undo.gameObject.SetActive(!spawner.IsFreeFall);

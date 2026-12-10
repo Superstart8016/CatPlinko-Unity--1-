@@ -25,6 +25,7 @@ public sealed class KittenSpawner : MonoBehaviour
     public event Action QueueChanged;
     public bool Auto { get; private set; }
     public bool IsFreeFall => mode == DropMode.FreeFall;
+    internal void RefreshGuides() => physicsBoard.SetGuidesVisible(IsFreeFall);
     public bool CanUndoSelection => !IsFreeFall && selectedWells.Count > 0;
     int TargetCount => selectedWells.Count > 0 ? selectedWells.Count : board.WellCount;
     public int SequenceLength => IsFreeFall ? 0 : TargetCount;

@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 // The Canvas can resize independently of the 2D world. Both use the same
 // board-local coordinates, converted to metres for the physics bodies.
 public sealed class PlinkoPhysicsBoard : MonoBehaviour
 {
     internal const float UnitsPerPixel = .01f;
+    const float SideWidth = 2;
 
     [SerializeField] PlinkoBoard board;
     [SerializeField] KittenFall bodyPrefab;
@@ -17,16 +19,19 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
 
     readonly HashSet<KittenFall> active = new HashSet<KittenFall>();
     Transform world;
+    RectTransform sideViews;
     PhysicsMaterial2D material;
     int builtSize;
+    float SideSlope => board.PegSpacing * .5f / board.PegRowSpacing;
+    float SideNormalScale => Mathf.Sqrt(1 + SideSlope * SideSlope);
+    float LeftPeg => board.GetWellCenter(1) - board.PegSpacing;
+
     internal float KittenSize
     {
         get
         {
-            float leftPeg = board.GetWellCenter(1) - board.PegSpacing;
-            float rightPeg = board.GetWellCenter(board.WellCount) + board.PegSpacing;
-            float edgeGap = Mathf.Min(leftPeg, board.BoardWidth - rightPeg) - board.PegRadius;
-            // Leave room to pass between the outermost peg and the side rail.
+            float edgeGap = (LeftPeg - SideWidth) / SideNormalScale - board.PegRadius;
+            // Clearance is measured perpendicular to the diagonal.
             return Mathf.Min(Mathf.Min(board.KittenSize, board.PegRowSpacing * .65f), edgeGap - 2);
         }
     }
@@ -50,6 +55,13 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
         active.Add(kitten);
     }
 
+    internal void SetGuidesVisible(bool visible)
+    {
+        if (visible && (!world || builtSize != board.Bottom)) Build();
+        if (sideViews && sideViews.gameObject.activeSelf != visible)
+            sideViews.gameObject.SetActive(visible);
+    }
+
     void Build()
     {
         Clear();
@@ -68,35 +80,80 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
 
         float entryY = board.WellTop;
         float firstLeft = board.GetWellCenter(1) - board.PegSpacing * .5f;
-        float lastRight = board.GetWellCenter(board.WellCount) + board.PegSpacing * .5f;
-        float margin = board.PegSpacing * .5f + KittenSize + board.PegRadius + 5;
-        float left = Mathf.Max(0, firstLeft - margin);
-        float right = Mathf.Min(board.BoardWidth, lastRight + margin);
-        // Start narrowing below the last peg row, leaving room for a
-        // kitten to pass under the two outer pegs before it reaches a rail.
-        float guideStartY = entryY + KittenSize * .5f + 2;
-        float guideEndY = entryY + 44;
-        float floorY = entryY + 48;
-        Rail("Левый ограничитель", new Vector2(left, -100), new Vector2(left, guideStartY),
-            new Vector2(firstLeft, guideEndY), new Vector2(firstLeft, floorY));
-        Rail("Правый ограничитель", new Vector2(right, -100), new Vector2(right, guideStartY),
-            new Vector2(lastRight, guideEndY), new Vector2(lastRight, floorY));
-        Rail("Дно", new Vector2(firstLeft, floorY), new Vector2(lastRight, floorY));
+        float floorY = entryY + 60;
+        float lastPegY = entryY - 22;
+        var lowerPeg = new Vector2(
+            Mathf.Max(SideWidth, LeftPeg - (board.PegRadius + KittenSize + 2) * SideNormalScale), lastPegY);
+        // Leave the entire spawn interval open above the narrow end of the field.
+        float topLimit = board.SpawnPosition.x - board.PegSpacing * .5f - KittenSize * .5f - 2;
+        float topY = Mathf.Max(0, lastPegY - (topLimit - lowerPeg.x) / SideSlope);
+        var upper = new Vector2(lowerPeg.x + (lastPegY - topY) * SideSlope, topY);
+        float guideY = entryY + KittenSize * .5f + 2;
+        // Keep the passage beside the widest peg row clear before turning inward.
+        var guideStart = new Vector2(Mathf.Max(SideWidth, lowerPeg.x - (guideY - lastPegY) * SideSlope), guideY);
+        var guideEnd = new Vector2(firstLeft, entryY + 54);
+        AddSides(upper, lowerPeg, guideStart, guideEnd, floorY);
+
+        for (int divider = 1; divider < board.WellCount; divider++)
+        {
+            float x = firstLeft + divider * board.PegSpacing;
+            Rail("Стенка лунки " + divider, new Vector2(x, entryY), new Vector2(x, floorY));
+        }
 
         for (int number = 1; number <= board.WellCount; number++)
         {
             float x = board.GetWellCenter(number);
-            if (number > 1)
-            {
-                float divider = x - board.PegSpacing * .5f;
-                Rail("Перегородка " + (number - 1), new Vector2(divider, entryY), new Vector2(divider, floorY));
-            }
-            var trigger = Child("Триггер лунки " + number, new Vector2(x, -entryY - 37) * UnitsPerPixel);
-            var box = trigger.AddComponent<BoxCollider2D>();
-            box.isTrigger = true;
-            box.size = new Vector2(board.PegSpacing - KittenSize + 1, 22) * UnitsPerPixel;
-            trigger.AddComponent<PlinkoWellTrigger>().Number = number;
+            Catch("Триггер лунки " + number, x - board.PegSpacing * .5f, x + board.PegSpacing * .5f,
+                entryY, number);
         }
+    }
+
+    void Catch(string name, float left, float right, float entryY, int number)
+    {
+        var trigger = Child(name, new Vector2((left + right) * .5f, -entryY - 47) * UnitsPerPixel);
+        var box = trigger.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        box.size = new Vector2(right - left - KittenSize + 1, 26) * UnitsPerPixel;
+        trigger.AddComponent<PlinkoWellTrigger>().Number = number;
+    }
+
+    Vector2 Mirror(Vector2 point) => new Vector2(board.BoardWidth - point.x, point.y);
+
+    void AddSides(Vector2 upper, Vector2 lowerPeg, Vector2 guideStart, Vector2 guideEnd, float floorY)
+    {
+        var roof = new Vector2(upper.x, -100);
+        var floor = new Vector2(guideEnd.x, floorY);
+        Rail("Граница поля", floor, guideEnd, guideStart, lowerPeg, upper, roof, Mirror(roof),
+            Mirror(upper), Mirror(lowerPeg), Mirror(guideStart), Mirror(guideEnd), Mirror(floor), floor);
+
+        sideViews = (RectTransform)new GameObject("Ограничители поля", typeof(RectTransform)).transform;
+        sideViews.SetParent(board.transform, false);
+        sideViews.SetAsFirstSibling();
+        sideViews.anchorMin = sideViews.anchorMax = sideViews.pivot = new Vector2(0, 1);
+        sideViews.anchoredPosition = Vector2.zero;
+        sideViews.sizeDelta = new Vector2(board.BoardWidth, floorY);
+        DrawSide("Левый ограничитель", upper, lowerPeg);
+        DrawSide("Правый ограничитель", Mirror(upper), Mirror(lowerPeg));
+        DrawSide("Низ левого ограничителя", lowerPeg, guideStart);
+        DrawSide("Низ правого ограничителя", Mirror(lowerPeg), Mirror(guideStart));
+        DrawSide("Левая направляющая к лунке", guideStart, guideEnd);
+        DrawSide("Правая направляющая к лунке", Mirror(guideStart), Mirror(guideEnd));
+    }
+
+    void DrawSide(string name, Vector2 from, Vector2 to)
+    {
+        var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        var rect = image.rectTransform;
+        rect.SetParent(sideViews, false);
+        rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
+        Vector2 start = new Vector2(from.x, -from.y);
+        Vector2 end = new Vector2(to.x, -to.y);
+        Vector2 segment = end - start;
+        rect.anchoredPosition = (start + end) * .5f;
+        rect.sizeDelta = new Vector2(segment.magnitude, SideWidth);
+        rect.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(segment.y, segment.x) * Mathf.Rad2Deg);
+        image.color = new Color32(98, 134, 111, 255);
+        image.raycastTarget = false;
     }
 
     GameObject Child(string name, Vector2 position)
@@ -127,7 +184,13 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
             Destroy(world.gameObject);
         }
         if (material) Destroy(material);
+        if (sideViews)
+        {
+            sideViews.gameObject.SetActive(false);
+            Destroy(sideViews.gameObject);
+        }
         world = null;
         material = null;
+        sideViews = null;
     }
 }

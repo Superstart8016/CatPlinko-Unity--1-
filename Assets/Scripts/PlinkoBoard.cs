@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using System.Collections.Generic;
 
 public sealed class PlinkoBoard : MonoBehaviour
 {
@@ -9,7 +8,6 @@ public sealed class PlinkoBoard : MonoBehaviour
     [SerializeField] PlinkoWell wellPrefab;
 
     PlinkoWell[] cups;
-    readonly Dictionary<int, int> landingCounts = new Dictionary<int, int>();
     float Spacing => Mathf.Min(90, 548f / (bottom - 1));
     float RowHeight => Mathf.Min(63, 292f / (bottom - 2));
     float Top => (340 - RowHeight * (bottom - 2)) * .5f + 32;
@@ -128,24 +126,12 @@ public sealed class PlinkoBoard : MonoBehaviour
         return path;
     }
 
-    public void RecordLanding(int number)
-    {
-        landingCounts.TryGetValue(number, out int count);
-        landingCounts[number] = ++count;
-        var cup = cups[number - 1];
-        cup.SetLandingCount(count);
-        cup.Flash();
-    }
+    public void RecordLanding(int number) => cups[number - 1].RecordLanding();
 
     internal void BindWellButtons(KittenSpawner spawner)
     {
         for (int i = 0; i < cups.Length; i++)
-        {
-            int number = i + 1;
-            landingCounts.TryGetValue(number, out int count);
-            cups[i].SetLandingCount(count);
-            cups[i].BindSelection(number, spawner);
-        }
+            cups[i].BindSelection(i + 1, spawner);
     }
 
     internal void SetWellSelectionEnabled(bool enabled)
