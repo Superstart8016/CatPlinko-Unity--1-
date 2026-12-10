@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 // The Canvas can resize independently of the 2D world. Both use the same
 // board-local coordinates, converted to metres for the physics bodies.
@@ -11,6 +10,7 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
     const float SideWidth = 2;
 
     [SerializeField] PlinkoBoard board;
+    [SerializeField] PlinkoNeonTheme theme;
     [SerializeField] KittenFall bodyPrefab;
     [SerializeField, Range(0, 1)] float spawnSpread = .95f;
     [SerializeField, Min(.1f)] float gravityScale = .85f;
@@ -128,7 +128,7 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
 
         sideViews = (RectTransform)new GameObject("Ограничители поля", typeof(RectTransform)).transform;
         sideViews.SetParent(board.transform, false);
-        sideViews.SetAsFirstSibling();
+        sideViews.SetAsLastSibling();
         sideViews.anchorMin = sideViews.anchorMax = sideViews.pivot = new Vector2(0, 1);
         sideViews.anchoredPosition = Vector2.zero;
         sideViews.sizeDelta = new Vector2(board.BoardWidth, floorY);
@@ -142,8 +142,8 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
 
     void DrawSide(string name, Vector2 from, Vector2 to)
     {
-        var image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-        var rect = image.rectTransform;
+        var line = new GameObject(name, typeof(RectTransform), typeof(NeonGraphic)).GetComponent<NeonGraphic>();
+        var rect = line.rectTransform;
         rect.SetParent(sideViews, false);
         rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
         Vector2 start = new Vector2(from.x, -from.y);
@@ -152,8 +152,9 @@ public sealed class PlinkoPhysicsBoard : MonoBehaviour
         rect.anchoredPosition = (start + end) * .5f;
         rect.sizeDelta = new Vector2(segment.magnitude, SideWidth);
         rect.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(segment.y, segment.x) * Mathf.Rad2Deg);
-        image.color = new Color32(98, 134, 111, 255);
-        image.raycastTarget = false;
+        line.SetGeometry(NeonGraphic.Shape.Panel, .5f, 0, 7);
+        line.SetAppearance(theme.Neon, theme.Neon, theme.Neon, theme.Glow * .65f);
+        line.raycastTarget = false;
     }
 
     GameObject Child(string name, Vector2 position)

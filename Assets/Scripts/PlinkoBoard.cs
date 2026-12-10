@@ -128,10 +128,15 @@ public sealed class PlinkoBoard : MonoBehaviour
 
     public void RecordLanding(int number) => cups[number - 1].RecordLanding();
 
-    internal void BindWellButtons(KittenSpawner spawner)
+    internal void BindVisuals(KittenSpawner spawner, PlinkoNeonTheme theme)
     {
+        foreach (RectTransform peg in obstacles)
+            peg.GetComponent<NeonGraphic>().SetAppearance(theme.Neon, theme.Neon, theme.Neon, theme.Glow);
         for (int i = 0; i < cups.Length; i++)
+        {
+            cups[i].ApplyTheme(theme);
             cups[i].BindSelection(i + 1, spawner);
+        }
     }
 
     internal void SetWellSelectionEnabled(bool enabled)

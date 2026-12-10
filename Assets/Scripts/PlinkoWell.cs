@@ -3,16 +3,21 @@ using UnityEngine.UI;
 
 public sealed class PlinkoWell : MonoBehaviour
 {
-    [SerializeField] Image face;
+    [SerializeField] NeonGraphic face;
     [SerializeField] Text numberLabel, landingCountLabel;
-    [SerializeField] Color highlight = new Color32(108, 150, 79, 255);
-    Color resting;
+    PlinkoNeonTheme theme;
     float remaining;
     int landingCount;
     Button selectionButton;
     internal Text NumberLabel => numberLabel;
 
-    void Awake() => resting = face.color;
+    internal void ApplyTheme(PlinkoNeonTheme value)
+    {
+        theme = value;
+        numberLabel.color = theme.Text;
+        landingCountLabel.color = theme.Text;
+        RefreshGlow(0);
+    }
 
     public void SetNumber(int number)
     {
@@ -37,13 +42,20 @@ public sealed class PlinkoWell : MonoBehaviour
     {
         landingCountLabel.text = (++landingCount).ToString();
         remaining = .25f;
-        face.color = highlight;
+        RefreshGlow(1);
     }
 
     void Update()
     {
         if (remaining <= 0) return;
         remaining = Mathf.Max(0, remaining - Time.deltaTime);
-        face.color = Color.Lerp(resting, highlight, remaining * 4);
+        RefreshGlow(remaining * 4);
+    }
+
+    void RefreshGlow(float flash)
+    {
+        Color fill = Color.Lerp(theme.Surface, theme.Pink, flash * .28f);
+        Color rim = Color.Lerp(theme.Neon, theme.Pink, flash);
+        face.SetAppearance(fill, fill, rim, theme.Glow * Mathf.Lerp(.4f, 1.8f, flash));
     }
 }
