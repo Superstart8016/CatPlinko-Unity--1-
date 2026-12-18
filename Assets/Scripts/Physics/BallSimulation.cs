@@ -85,20 +85,24 @@ public sealed class BallSimulation
                 Result = Outcome.Stuck;
                 return;
             }
-            double impulse = (1 + field.elasticity) * (vx * nx + vy * ny);
+            double normal = vx*nx + vy*ny;
+            // For a settling contact keep the tiny normal component from
+            // collapsing geometrically. Never add velocity or lift the cat.
+            double restitution = field.elasticity;
+            if (ny < 0 && nx*vx < 0 && normal > -4 && normal < 0)
+                restitution = Math.Max(restitution, .995);
+            double impulse = (1 + restitution) * normal;
             vx -= impulse * nx;
             vy -= impulse * ny;
-            // Resolve settling contact before diminishing bounces collapse to zero time.
-            // A subpixel separation keeps the next ballistic arc outside the surface.
-            if (ny < 0 && vx*nx + vy*ny < 2)
-            {
-                const double skin = .02;
-                x += nx * skin;
-                y += ny * skin;
-                // Break exact symmetry at the unstable crown without random impulses.
-                if (Math.Abs(nx) < 1e-7 && Math.Abs(vx) < 1e-7)
-                    x += skin;
-            }
+            // Separate horizontally on the downhill side only. A vertical
+            // correction adds potential energy, an uphill one opposes motion.
+            const double skin = .02;
+            bool balanced = Math.Abs(nx) < 1e-7 && Math.Abs(vx) < 1e-7;
+            if (ny < 0 && balanced)
+                x += skin;
+            else if (ny < 0 && nx*vx >= 0 && vx*nx + vy*ny < 2)
+                x += nx < 0 ? -skin : skin;
+
             FindNext();
         }
         Time = age;

@@ -81,8 +81,40 @@ class Verify
         Console.WriteLine("Rounded endpoint OK");
     }
 
+    static void Distribution()
+    {
+        var field = Field(20);
+        // The first peg is reached at 0.312042 s for this launch (c7ecb89).
+        var probe = new BallSimulation(field, 294.430542f);
+        probe.AdvanceTo(.30);
+        if (Math.Abs(probe.Y - (10 + 833.85*.30*.30/2)) > .001)
+            throw new Exception("Unexpected initial acceleration");
+        probe.AdvanceTo(.32);
+        if (Math.Abs(probe.X - 296.283414) > .05) throw new Exception("First bounce");
+        var bins = new int[19];
+        double firstExit = 0, flight = 0;
+        int slow = 0;
+        const int count = 10000;
+        for (int i = 0; i < count; i++)
+        {
+            var sim = new BallSimulation(field, field.Sample((i+.5)/count));
+            int frame = 0;
+            while (sim.Y < 120 && sim.Result == Outcome.Flying)
+                sim.AdvanceTo(++frame/60d);
+            firstExit += frame/60d;
+            if (frame > 90) slow++;
+            sim.AdvanceTo(BallSimulation.Limit);
+            flight += sim.Time;
+            bins[sim.Well]++;
+        }
+        if (bins[0] != 0) throw new Exception("Unfinished free drops");
+        Console.WriteLine($"20 mean to Y=120 {firstExit/count:F3}s, over 1.5s {slow}, mean flight {flight/count:F3}s");
+        Console.WriteLine("0=miss, 1..18 wells: " + string.Join(", ",bins));
+    }
+
     static void Main()
     {
+        Distribution();
         CheckEndpoint();
         foreach (int n in new [] { 3, 7, 20 })
         {

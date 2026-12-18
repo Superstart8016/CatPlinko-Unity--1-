@@ -11,13 +11,13 @@ public sealed class PlinkoAudio : MonoBehaviour
     void Awake() => voices.Add(voice);
     readonly Dictionary<int, AudioClip> notes = new Dictionary<int, AudioClip>();
     static readonly int[] scale = { 0, 2, 4, 5, 7, 9, 11 };
-    AudioSource instrument;
+    [SerializeField] AudioSource instrument;
 
     void OnEnable()
     {
         spawner.Meow += Meow;
         spawner.Tone += PlayTone;
-        if (!instrument) instrument = gameObject.AddComponent<AudioSource>();
+
     }
 
     void OnDisable()

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 public sealed class PlinkoWell : MonoBehaviour
@@ -8,7 +8,7 @@ public sealed class PlinkoWell : MonoBehaviour
     PlinkoNeonTheme theme;
     float remaining;
     int landingCount;
-    Button selectionButton;
+    [SerializeField] Button selectionButton;
     internal Text NumberLabel => numberLabel;
 
     internal void ApplyTheme(PlinkoNeonTheme value)
@@ -27,8 +27,6 @@ public sealed class PlinkoWell : MonoBehaviour
 
     internal void BindSelection(int number, KittenSpawner spawner)
     {
-        selectionButton = gameObject.AddComponent<Button>();
-        selectionButton.targetGraphic = face;
         selectionButton.onClick.AddListener(() => spawner.SelectWell(number));
     }
 

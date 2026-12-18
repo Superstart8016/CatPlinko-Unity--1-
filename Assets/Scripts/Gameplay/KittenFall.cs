@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed class KittenFall : MonoBehaviour
 {
@@ -26,6 +26,5 @@ public sealed class KittenFall : MonoBehaviour
     internal void Remove()
     {
         Destroy(portrait.gameObject);
-        Destroy(gameObject);
     }
 }

@@ -1,12 +1,14 @@
-﻿Rounded endpoint OK
+﻿20 mean to Y=120 1,763s, over 1.5s 5750, mean flight 6,285s
+0=miss, 1..18 wells: 0, 127, 172, 306, 398, 559, 698, 838, 898, 951, 979, 914, 867, 665, 563, 413, 317, 193, 142
+Rounded endpoint OK
 extra clearance 3,000 px
 2000 drops: left=104 right=105 stuck=0 timeout=0 escaped=0 edgeFailures=0
-X=304 well=1 time=7,664856 replay OK
+X=304 well=1 time=4,421664 replay OK
 3 | Бросков 10, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10
 30/60/144 FPS: 30 OK, max float error 0,1159 us
 extra clearance 3,000 px
 2000 drops: left=25 right=25 stuck=0 timeout=0 escaped=0 edgeFailures=0
-X=304 well=3 time=6,758966 replay OK
+X=304 well=5 time=3,906095 replay OK
 7 | Бросков 138, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10
 30/60/144 FPS: 150 OK, max float error 0,1191 us
 E4 start=0,0000 expected=3 actual=3 delta=-0,000046 ms frame=6,44 ms
@@ -20,9 +22,9 @@ C4 start=4,2017 expected=1 actual=1 delta=0,000028 ms frame=6,44 ms
 flying, landed, stuck, escaped, timeout: 0, 10000, 0, 0, 0
 extra clearance 3,000 px
 2000 drops: left=11 right=7 stuck=0 timeout=0 escaped=0 edgeFailures=0
-X=304 well=13 time=8,486458 replay OK
-X=294,430542 well=14 time=9,390409 replay OK
-X=300,335236 well=6 time=6,297340 replay OK
+X=304 well=8 time=7,553678 replay OK
+X=294,430542 well=14 time=6,534877 replay OK
+X=300,335236 well=11 time=6,023534 replay OK
 X=304,732941 well=6 time=12,043994 replay OK
 20 | Бросков 737, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
-30/60/144 FPS: 540 OK, max float error 0,4214 us
+30/60/144 FPS: 540 OK, max float error 0,4044 us

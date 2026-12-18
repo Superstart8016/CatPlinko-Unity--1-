@@ -9,59 +9,33 @@ public sealed class PlinkoInterface : MonoBehaviour
     [SerializeField] Button undo, drop, automatic;
     [SerializeField] Text score;
     [SerializeField] Text[] chips;
-    [SerializeField] Text queueHeading;
     [SerializeField] PlinkoNeonTheme theme;
-    NeonGraphic autoGraphic;
-    NeonGraphic freeTab, queueTab;
-    Button previous, next, minus, plus;
-    Text pause;
+    [SerializeField] NeonGraphic autoGraphic;
+    [SerializeField] Button freeFallButton, queueButton;
+    [SerializeField] Button previous, next, minus, plus;
+    [SerializeField] Text pause;
     int selected, first, lastCount;
-    Text status;
+    [SerializeField] Text status;
     int landed;
 
     void Awake()
     {
-        theme.Apply();
+        theme.Apply(undo.GetComponentInChildren<Text>(true));
         count.SetTextWithoutNotify(board.Bottom.ToString());
         count.onEndEdit.AddListener(ChangeBoard);
         undo.onClick.AddListener(spawner.UndoWellSelection);
         drop.onClick.AddListener(spawner.Spawn);
         automatic.onClick.AddListener(ToggleAuto);
-        freeTab = Control("Свободное падение", 2, 0, 296, () => spawner.SetMode(KittenSpawner.DropMode.FreeFall)).GetComponentInChildren<NeonGraphic>();
-        queueTab = Control("Моя очередь", 310, 0, 296, () => spawner.SetMode(KittenSpawner.DropMode.Queue)).GetComponentInChildren<NeonGraphic>();
-        previous = Control("‹", 2, 46, 36, () => Select(first - 1));
-        next = Control("›", 498, 46, 36, () => Select(first + chips.Length));
-        minus = Control("−", 200, 609, 40, () => spawner.ChangePause(selected, -1));
-        plus = Control("+", 566, 609, 40, () => spawner.ChangePause(selected, 1));
-        ((RectTransform)undo.transform).anchoredPosition = new Vector2(557, -49);
-        queueHeading.enabled = false;
-        status = Instantiate(queueHeading, queueHeading.transform.parent, false);
-        status.rectTransform.sizeDelta = new Vector2(590, 34);
-        status.alignment = TextAnchor.MiddleCenter;
-        status.fontSize = 18;
-        status.raycastTarget = false;
-        pause = Instantiate(status, status.transform.parent, false);
-        pause.rectTransform.anchoredPosition = new Vector2(242, -612);
-        pause.rectTransform.sizeDelta = new Vector2(322, 34);
-        autoGraphic = theme.StyleControl(automatic);
-        theme.StyleControl(drop, true);
-        theme.StyleControl(count);
-        theme.StyleUndo(undo);
+        freeFallButton.onClick.AddListener(() => spawner.SetMode(KittenSpawner.DropMode.FreeFall));
+        queueButton.onClick.AddListener(() => spawner.SetMode(KittenSpawner.DropMode.Queue));
+        previous.onClick.AddListener(() => Select(first - 1));
+        next.onClick.AddListener(() => Select(first + chips.Length));
+        minus.onClick.AddListener(() => spawner.ChangePause(selected, -1));
+        plus.onClick.AddListener(() => spawner.ChangePause(selected, 1));
         for (int i = 0; i < chips.Length; i++)
         {
             int slot = i;
-            var chip = chips[i];
-            var rect = (RectTransform)chip.transform.parent;
-            rect.anchoredPosition = new Vector2(44 + 64 * i, -47);
-            rect.sizeDelta = new Vector2(59, 39);
-            chip.rectTransform.sizeDelta = rect.sizeDelta;
-            chip.alignment = TextAnchor.MiddleCenter;
-            chip.fontSize = 15;
-            chip.raycastTarget = true;
-            theme.StyleChip(chip, false);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() => Select(first + slot));
+            chips[i].transform.parent.GetComponent<Button>().onClick.AddListener(() => Select(first + slot));
         }
     }
 
@@ -97,32 +71,6 @@ public sealed class PlinkoInterface : MonoBehaviour
         count.SetTextWithoutNotify(board.Bottom.ToString());
     }
 
-    Button Control(string label, float x, float y, float width, UnityEngine.Events.UnityAction click)
-    {
-        var button = Instantiate(automatic, queueHeading.transform.parent, false);
-        button.name = label;
-        var rect = (RectTransform)button.transform;
-        rect.anchorMin = new Vector2(0, 1);
-        rect.anchorMax = rect.anchorMin;
-        rect.pivot = new Vector2(0, 1);
-        rect.sizeDelta = new Vector2(width, 40);
-        rect.anchoredPosition = new Vector2(x, -y);
-        var caption = button.GetComponentInChildren<Text>();
-        caption.text = label;
-        caption.fontSize = 15;
-        caption.resizeTextForBestFit = true;
-        caption.resizeTextMinSize = 11;
-        caption.resizeTextMaxSize = 20;
-        var captionRect = caption.rectTransform;
-        captionRect.anchorMin = Vector2.zero;
-        captionRect.anchorMax = Vector2.one;
-        captionRect.offsetMin = Vector2.zero;
-        captionRect.offsetMax = Vector2.zero;
-        button.onClick.AddListener(click);
-        theme.StyleControl(button);
-        return button;
-    }
-
     void Select(int index)
     {
         selected = index;
@@ -138,8 +86,8 @@ public sealed class PlinkoInterface : MonoBehaviour
         lastCount = n;
         selected = Mathf.Clamp(selected, 0, Mathf.Max(0, n - 1));
         first = selected / chips.Length * chips.Length;
-        theme.SetActive(freeTab, spawner.Mode == KittenSpawner.DropMode.FreeFall);
-        theme.SetActive(queueTab, queue);
+        theme.SetActive((NeonGraphic)freeFallButton.targetGraphic, spawner.Mode == KittenSpawner.DropMode.FreeFall);
+        theme.SetActive((NeonGraphic)queueButton.targetGraphic, queue);
         previous.gameObject.SetActive(n > chips.Length);
         next.gameObject.SetActive(n > chips.Length);
         previous.interactable = first > 0;
@@ -159,7 +107,7 @@ public sealed class PlinkoInterface : MonoBehaviour
         score.resizeTextForBestFit = true;
         score.resizeTextMaxSize = score.fontSize;
         score.rectTransform.sizeDelta = new Vector2(queue ? 195 : 608, 39);
-        pause.enabled = n > 0;
+        pause.gameObject.SetActive(n > 0);
         bool adjust = edit && selected > 0;
         minus.gameObject.SetActive(adjust);
         plus.gameObject.SetActive(adjust);

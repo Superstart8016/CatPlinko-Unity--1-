@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class KittenRoute : MonoBehaviour
+public sealed class KittenView : MonoBehaviour
 {
     [SerializeField] Image portrait;
     [SerializeField] Sprite[] coats;

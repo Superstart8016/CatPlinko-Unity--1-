@@ -13,7 +13,7 @@ public sealed class KittenSpawner : MonoBehaviour
     }
     [SerializeField] PlinkoBoard board;
     [SerializeField] RectTransform kittens;
-    [SerializeField] KittenRoute kittenPrefab;
+    [SerializeField] KittenView kittenPrefab;
     [SerializeField] DropMode mode;
     [SerializeField] PlinkoPhysicsBoard physicsBoard;
     readonly CustomQueue queue = new CustomQueue();

@@ -1,0 +1,59 @@
+﻿TREE Plinko [Transform] children=4
+TREE   Main Camera [Transform,Camera,AudioListener] children=0
+TREE   Canvas [RectTransform,Canvas,CanvasScaler,GraphicRaycaster] children=3
+TREE     Background [RectTransform,CanvasRenderer,Image] children=0
+TREE     Board [RectTransform,CanvasRenderer,Image,PlinkoBoard] children=6
+TREE       BoardSurface [RectTransform,CanvasRenderer,NeonGraphic] children=0
+TREE       Boundaries [RectTransform] children=56
+TREE       Pegs [RectTransform] children=27
+TREE       Wells [RectTransform] children=5
+TREE       SpawnPoint [RectTransform,KittenSpawner,PlinkoPhysicsBoard] children=0
+TREE       ActiveKittens [RectTransform] children=0
+TREE     GameHUD [RectTransform,PlinkoInterface,PlinkoNeonTheme] children=5
+TREE       Header [RectTransform] children=3
+TREE       ModeSelector [RectTransform] children=2
+TREE       QueuePanel [RectTransform] children=11
+TREE       DropControls [RectTransform] children=2
+TREE       ScorePanel [RectTransform] children=4
+TREE   EventSystem [Transform,EventSystem,StandaloneInputModule] children=0
+TREE   GameAudio [Transform,AudioSource,PlinkoAudio,AudioSource] children=0
+CHECK transforms n=7 pegs=27 first=259,56 g=833,85 e=0,8
+CHECK size=7 segments=56
+CHECK references=75 saved tracks=50
+CHECK target DropKitten active=True depth=130 enabled=True ray=True
+CHECK click DropKitten
+CHECK manual n=7 x=261,323333740234
+CHECK target AutoOrPlay active=True depth=133 enabled=True ray=True
+CHECK click AutoOrPlay
+CHECK target AutoOrPlay active=True depth=138 enabled=True ray=True
+CHECK click AutoOrPlay
+CHECK meow=6 score=Упало: 6
+CHECK transforms n=20 pegs=209 first=289,5789,56,00001 g=833,85 e=0,8
+CHECK size=20 segments=56
+CHECK target DropKitten active=True depth=390 enabled=True ray=True
+CHECK click DropKitten
+CHECK manual n=20 x=290,323486328125
+CHECK target AutoOrPlay active=True depth=393 enabled=True ray=True
+CHECK click AutoOrPlay
+CHECK target AutoOrPlay active=True depth=398 enabled=True ray=True
+CHECK click AutoOrPlay
+CHECK meow=6 score=Упало: 6
+CHECK target MyQueue active=True depth=386 enabled=True ray=True
+CHECK click MyQueue
+CHECK target Лунка 1 active=True depth=268 enabled=True ray=True
+CHECK click Лунка 1
+CHECK target Лунка 18 active=True depth=370 enabled=True ray=True
+CHECK click Лунка 18
+CHECK target Лунка 3 active=True depth=280 enabled=True ray=True
+CHECK click Лунка 3
+CHECK target IncreasePause active=True depth=412 enabled=True ray=True
+CHECK click IncreasePause
+CHECK target AutoOrPlay active=True depth=405 enabled=True ray=True
+CHECK click AutoOrPlay
+C4 start=5,3378 expected=1 actual=1 delta=-0,000013 ms frame=0,53 ms
+F6 start=0,0000 expected=18 actual=18 delta=-0,000096 ms frame=0,08 ms
+E4 start=4,8463 expected=3 actual=3 delta=0,000045 ms frame=0,20 ms
+CHECK notes=1,18,3 score=Упало: 9
+CHECK transforms n=7 pegs=27 first=259,56 g=833,85 e=0,8
+CHECK size=7 segments=56
+PASS
