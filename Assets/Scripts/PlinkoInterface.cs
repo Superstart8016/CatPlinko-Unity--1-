@@ -11,7 +11,9 @@ public sealed class PlinkoInterface : MonoBehaviour
     [SerializeField] Text[] chips;
     [SerializeField] Text queueHeading;
     [SerializeField] PlinkoNeonTheme theme;
-    NeonGraphic guidedMode, freeFallMode, autoGraphic;
+    NeonGraphic autoGraphic;
+    readonly NeonGraphic[] modes = new NeonGraphic[5];
+    Text status;
     int landed;
 
     void Awake()
@@ -22,8 +24,19 @@ public sealed class PlinkoInterface : MonoBehaviour
         undo.onClick.AddListener(spawner.UndoWellSelection);
         drop.onClick.AddListener(spawner.Spawn);
         automatic.onClick.AddListener(ToggleAuto);
-        guidedMode = CreateModeButton("По очереди", KittenSpawner.DropMode.Queue, 2);
-        freeFallMode = CreateModeButton("Свободное падение", KittenSpawner.DropMode.FreeFall, 310);
+        string[] labels = { "Моя очередь", "Свободное падение", "Случайная лунка", "По кругу", "Мелодия" };
+        int[] widths = { 119, 158, 143, 79, 85 };
+        int left = 2;
+        for (int i = 0; i < labels.Length; i++)
+        {
+            modes[i] = CreateModeButton(labels[i], (KittenSpawner.DropMode)i, left, widths[i]);
+            left += widths[i] + 5;
+        }
+        status = Instantiate(queueHeading, queueHeading.transform.parent, false);
+        status.rectTransform.sizeDelta = new Vector2(590, 34);
+        status.alignment = TextAnchor.MiddleCenter;
+        status.fontSize = 18;
+        status.raycastTarget = false;
         autoGraphic = theme.StyleControl(automatic);
         theme.StyleControl(drop, true);
         theme.StyleControl(count);
@@ -63,7 +76,7 @@ public sealed class PlinkoInterface : MonoBehaviour
         count.SetTextWithoutNotify(board.Bottom.ToString());
     }
 
-    NeonGraphic CreateModeButton(string label, KittenSpawner.DropMode mode, float x)
+    NeonGraphic CreateModeButton(string label, KittenSpawner.DropMode mode, float x, float width)
     {
         var button = Instantiate(automatic, queueHeading.transform.parent, false);
         button.name = label;
@@ -71,11 +84,14 @@ public sealed class PlinkoInterface : MonoBehaviour
         rect.anchorMin = new Vector2(0, 1);
         rect.anchorMax = rect.anchorMin;
         rect.pivot = new Vector2(0, 1);
-        rect.sizeDelta = new Vector2(296, 40);
+        rect.sizeDelta = new Vector2(width, 40);
         rect.anchoredPosition = new Vector2(x, 0);
         var caption = button.GetComponentInChildren<Text>();
         caption.text = label;
-        caption.fontSize = 20;
+        caption.fontSize = 15;
+        caption.resizeTextForBestFit = true;
+        caption.resizeTextMinSize = 11;
+        caption.resizeTextMaxSize = 15;
         var captionRect = caption.rectTransform;
         captionRect.anchorMin = Vector2.zero;
         captionRect.anchorMax = Vector2.one;
@@ -87,16 +103,25 @@ public sealed class PlinkoInterface : MonoBehaviour
 
     void RefreshQueue()
     {
-        spawner.RefreshGuides();
-        theme.SetActive(guidedMode, !spawner.IsFreeFall);
-        theme.SetActive(freeFallMode, spawner.IsFreeFall);
-        queueHeading.enabled = !spawner.IsFreeFall;
-        undo.gameObject.SetActive(!spawner.IsFreeFall);
+        for (int i = 0; i < modes.Length; i++) theme.SetActive(modes[i], i == (int)spawner.Mode);
+        bool queue = spawner.Mode == KittenSpawner.DropMode.Queue;
+        bool preview = spawner.SequenceLength > 0 && spawner.Message == null;
+        queueHeading.enabled = preview;
+        status.enabled = !preview;
+        status.text = spawner.Message ?? (spawner.Music ? (spawner.Playing ? "Звучит мелодия" : "Гамма от до первой октавы") :
+            spawner.Mode == KittenSpawner.DropMode.Random ? "Случайная лунка" : "Свободное падение");
+        undo.gameObject.SetActive(queue);
+        status.rectTransform.sizeDelta = new Vector2(queue ? 440 : 590, 34);
         undo.interactable = spawner.CanUndoSelection;
-        board.SetWellSelectionEnabled(!spawner.IsFreeFall);
+        board.SetWellSelectionEnabled(queue);
+        automatic.gameObject.SetActive(!spawner.Music);
+        theme.SetActive(autoGraphic, spawner.Auto);
+        drop.GetComponentInChildren<Text>().text = spawner.Music ? "Сыграть" : "Бросить котика";
+        drop.interactable = !spawner.Music || (!spawner.Playing && spawner.Message == null);
+        ((RectTransform)drop.transform).sizeDelta = new Vector2(spawner.Music ? 608 : 296, 54);
         for (int i = 0; i < chips.Length; i++)
         {
-            bool visible = i < spawner.SequenceLength;
+            bool visible = preview && i < spawner.SequenceLength;
             chips[i].transform.parent.gameObject.SetActive(visible);
             if (visible) chips[i].text = spawner.Upcoming(i).ToString();
         }

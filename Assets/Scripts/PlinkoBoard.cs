@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed class PlinkoBoard : MonoBehaviour
 {
@@ -8,22 +8,15 @@ public sealed class PlinkoBoard : MonoBehaviour
     [SerializeField] PlinkoWell wellPrefab;
 
     PlinkoWell[] cups;
-    float Spacing => Mathf.Min(90, 548f / (bottom - 1));
-    float RowHeight => Mathf.Min(63, 292f / (bottom - 2));
-    float Top => (340 - RowHeight * (bottom - 2)) * .5f + 32;
-    float Radius => Mathf.Min(5, Spacing * .069f);
-    float WellY => Peg(bottom - 2, 0).y + 22;
+    BoardLayout Layout => new BoardLayout(bottom);
+    float Spacing => Layout.Pitch;
+    float Radius => Layout.Radius;
+    float WellY => Layout.Entry;
     public int Bottom => bottom;
     public int WellCount => bottom - 2;
-    public float KittenSize => Mathf.Min(33, Spacing * .42f);
     internal RectTransform Obstacles => obstacles;
-    internal float PegSpacing => Spacing;
-    internal float PegRadius => Radius;
-    internal float PegRowSpacing => RowHeight;
-    internal float BoardWidth => ((RectTransform)transform).rect.width;
-    internal float WellTop => WellY;
+    internal RectTransform Wells => wells;
     internal Vector2 SpawnPosition => spawnPoint.anchoredPosition;
-    internal float GetWellCenter(int number) => WellX(number - 1);
 
     void Awake() => cups = wells.GetComponentsInChildren<PlinkoWell>();
 
@@ -107,24 +100,8 @@ public sealed class PlinkoBoard : MonoBehaviour
         }
     }
 
-    Vector2 Peg(int row, int column) => new Vector2(304 + (column - (row + 1) * .5f) * Spacing, Top + row * RowHeight);
-    float WellX(int index) => Peg(bottom - 2, index + 1).x;
-
-    public Vector2[] Route(int number)
-    {
-        int target = number - 1;
-        var path = new Vector2[bottom + 1];
-        int column = target + 1;
-        for (int row = bottom - 2; row >= 0; row--)
-        {
-            path[row + 1] = Peg(row, column) - Vector2.up * (KittenSize * .34f + Radius);
-            if (row > 0) column = UnityEngine.Random.Range(Mathf.Max(0, column - 1), Mathf.Min(row, column) + 1);
-        }
-        var origin = spawnPoint.anchoredPosition;
-        path[0] = new Vector2(origin.x + UnityEngine.Random.Range(-Spacing * .5f, Spacing * .5f), -origin.y);
-        path[bottom] = new Vector2(WellX(target), WellY + 34);
-        return path;
-    }
+    Vector2 Peg(int row, int column) => new Vector2(Layout.X(row, column), Layout.Y(row));
+    float WellX(int index) => Layout.X(bottom - 2, index + 1);
 
     public void RecordLanding(int number) => cups[number - 1].RecordLanding();
 

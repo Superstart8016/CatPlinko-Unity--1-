@@ -4583,6 +4583,21 @@ MonoBehaviour:
   kittenPrefab: {fileID: 3717713111494439110, guid: 7cf52d2d16f205942b168bcde22e26e6, type: 3}
   mode: 1
   physicsBoard: {fileID: 1440880152}
+  phrase:
+  - note: 1
+    seconds: 0
+  - note: 3
+    seconds: 0.25
+  - note: 5
+    seconds: 0.5
+  - note: 4
+    seconds: 1
+  - note: 3
+    seconds: 1.25
+  - note: 2
+    seconds: 1.5
+  - note: 1
+    seconds: 2
 --- !u!224 &1440880151
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4619,8 +4634,119 @@ MonoBehaviour:
   bodyPrefab: {fileID: 6922236635193682701, guid: ad3d3b340bc4f684b81af646ac288c01, type: 3}
   spawnSpread: 0.95
   gravityScale: 0.85
-  bounciness: 0.4
-  bounceMaterial: {fileID: 6200000, guid: 3415abff75a63ed429e5d2c8803c43e8, type: 2}
+  bounciness: 0.8
+  bank:
+    key: 0547963275e8cbe06aa4e0eae961f87e
+    groups:
+    - tracks:
+      - x: 338.88022
+        duration: 3.8957305
+      - x: 287.72958
+        duration: 2.0539055
+      - x: 270.9956
+        duration: 3.4959686
+      - x: 262.32886
+        duration: 1.9453636
+      - x: 330.2807
+        duration: 2.1909137
+      - x: 283.43875
+        duration: 4.9717045
+      - x: 309.62463
+        duration: 3.6121044
+      - x: 334.53333
+        duration: 3.5278192
+      - x: 285.88846
+        duration: 1.1287115
+      - x: 344.29413
+        duration: 1.979522
+    - tracks:
+      - x: 267.7344
+        duration: 1.5357304
+      - x: 334.33353
+        duration: 1.9127418
+      - x: 292.32312
+        duration: 3.5503087
+      - x: 304.57178
+        duration: 2.825437
+      - x: 286.85806
+        duration: 2.473108
+      - x: 311.44427
+        duration: 3.4394548
+      - x: 346.4474
+        duration: 2.7423387
+      - x: 328.7497
+        duration: 3.429054
+      - x: 334.798
+        duration: 2.373484
+      - x: 283.45682
+        duration: 2.4218183
+    - tracks:
+      - x: 285.48453
+        duration: 1.6824088
+      - x: 314.9085
+        duration: 2.8862348
+      - x: 328.93893
+        duration: 3.2412722
+      - x: 338.2172
+        duration: 1.8036975
+      - x: 331.17493
+        duration: 1.5970099
+      - x: 284.00058
+        duration: 1.5022502
+      - x: 289.1651
+        duration: 2.4143448
+      - x: 307.7378
+        duration: 4.9855695
+      - x: 268.70462
+        duration: 3.6480148
+      - x: 314.73743
+        duration: 4.2580876
+    - tracks:
+      - x: 274.924
+        duration: 3.4055855
+      - x: 339.71262
+        duration: 2.8761978
+      - x: 339.58014
+        duration: 1.6023868
+      - x: 318.44064
+        duration: 2.3349524
+      - x: 277.90375
+        duration: 4.044245
+      - x: 296.17712
+        duration: 2.9160967
+      - x: 305.86252
+        duration: 3.6642952
+      - x: 295.11255
+        duration: 1.6914103
+      - x: 262.39114
+        duration: 4.560577
+      - x: 324.4893
+        duration: 4.1362996
+    - tracks:
+      - x: 346.19754
+        duration: 3.7332227
+      - x: 271.95044
+        duration: 2.2771125
+      - x: 304.84186
+        duration: 3.46686
+      - x: 313.83792
+        duration: 4.0132937
+      - x: 274.44653
+        duration: 3.9208102
+      - x: 273.3251
+        duration: 2.8340757
+      - x: 328.0791
+        duration: 2.756192
+      - x: 267.96936
+        duration: 1.6849967
+      - x: 332.88593
+        duration: 2.9014318
+      - x: 263.86487
+        duration: 4.096088
+    attempts: 56
+    stuck: 0
+    escaped: 0
+    timeout: 0
 --- !u!1001 &1467940299
 PrefabInstance:
   m_ObjectHideFlags: 0
