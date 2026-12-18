@@ -1,0 +1,8 @@
+﻿C4 start=3,6069 expected=1 actual=1 delta=0,000058 ms frame=0,08 ms
+E4 start=0,0000 expected=3 actual=3 delta=0,000215 ms frame=0,28 ms
+G4 start=3,5506 expected=5 actual=5 delta=0,000034 ms frame=0,13 ms
+F4 start=1,1750 expected=4 actual=4 delta=0,000040 ms frame=0,02 ms
+E4 start=4,4833 expected=3 actual=3 delta=0,000037 ms frame=0,32 ms
+D4 start=2,6853 expected=2 actual=2 delta=-0,000015 ms frame=0,16 ms
+C4 start=5,6069 expected=1 actual=1 delta=0,000058 ms frame=0,04 ms
+DEMO FINISHED

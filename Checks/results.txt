@@ -1,0 +1,15 @@
+﻿3 | Бросков 10, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10
+30/60/144 FPS: 30 OK, max float error 0,0858 us
+7 | Бросков 56, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10
+30/60/144 FPS: 150 OK, max float error 0,2254 us
+E4 start=0,0000 expected=3 actual=3 delta=0,000215 ms frame=14,43 ms
+F4 start=1,1750 expected=4 actual=4 delta=0,000040 ms frame=14,43 ms
+D4 start=2,6853 expected=2 actual=2 delta=-0,000015 ms frame=14,43 ms
+G4 start=3,5506 expected=5 actual=5 delta=0,000034 ms frame=14,43 ms
+C4 start=3,6069 expected=1 actual=1 delta=0,000058 ms frame=14,43 ms
+E4 start=4,4833 expected=3 actual=3 delta=0,000037 ms frame=14,43 ms
+C4 start=5,6069 expected=1 actual=1 delta=0,000058 ms frame=14,43 ms
+0=miss, 1..5 wells: 7, 1853, 1945, 2365, 2025, 1805
+flying, landed, stuck, escaped, timeout: 0, 9993, 7, 0, 0
+20 | Бросков 348, застряли 5, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
+30/60/144 FPS: 540 OK, max float error 0,4220 us
