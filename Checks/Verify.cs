@@ -12,16 +12,94 @@ class Verify
             pegs.Add(new PegData(layout.X(row, col), layout.Y(row), layout.Radius));
         var wells = new float[n - 2];
         for (int i = 0; i < wells.Length; i++) wells[i] = layout.X(n - 2, i + 1);
-        return new Playfield { pegs = pegs.ToArray(), wells = wells, pitch = layout.Pitch,
+        var field = new Playfield { pegs = pegs.ToArray(), wells = wells, pitch = layout.Pitch,
             radius = layout.CatRadius, entry = layout.Entry, startX = 304, startY = 10,
             gravity = 981f * .85f, elasticity = .8f, spread = .95f };
+        field.BuildGuides(layout);
+        return field;
+    }
+
+    static double Distance(double x, double y, RailPoint[] points)
+    {
+        double best = double.MaxValue;
+        for (int i=1; i<points.Length; i++)
+        {
+            var a = points[i-1];
+            double dx = (double)points[i].x-a.x, dy = (double)points[i].y-a.y;
+            double t = Math.Max(0, Math.Min(1, ((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy)));
+            double u = x-a.x-t*dx, v = y-a.y-t*dy;
+            best = Math.Min(best, u*u+v*v);
+        }
+        return Math.Sqrt(best);
+    }
+
+    static void Edges(Playfield f)
+    {
+        double gap = double.MaxValue;
+        foreach (var p in f.pegs)
+            gap = Math.Min(gap, Distance(p.x,p.y,f.left)-p.radius-2*f.radius);
+        Console.WriteLine($"extra clearance {gap:F3} px");
+        int left=0, right=0, stuck=0, timeout=0, escaped=0, edgeFailures=0;
+        for (int i=0; i<2000; i++)
+        {
+            var sim = new BallSimulation(f,f.Sample((i+.5)/2000));
+            bool l=false,r=false;
+            for (int frame=1; sim.Result==Outcome.Flying; frame++)
+            {
+                sim.AdvanceTo(frame/240d);
+                if (sim.Y < f.entry-35) continue;
+                l |= sim.X < f.wells[0]-f.pitch;
+                r |= sim.X > f.wells[f.wells.Length-1]+f.pitch;
+                if (Distance(sim.X,sim.Y,sim.X<304 ? f.left : f.right)<f.radius-.001)
+                    throw new Exception($"Rail penetration {sim.X} {sim.Y}");
+            }
+            if (sim.Result==Outcome.Landed) { if(l) left++; if(r) right++; }
+            else
+            {
+                if(l || r) edgeFailures++;
+                if(sim.Result==Outcome.Stuck) stuck++;
+                if(sim.Result==Outcome.Timeout) timeout++;
+                if(sim.Result==Outcome.Escaped) escaped++;
+            }
+        }
+        Console.WriteLine($"2000 drops: left={left} right={right} stuck={stuck} timeout={timeout} escaped={escaped} edgeFailures={edgeFailures}");
+        if (gap<0 || left==0 || right==0 || escaped>0 || stuck>0 || timeout>0 || edgeFailures>0) throw new Exception("Edge check");
+    }
+
+    static void CheckEndpoint()
+    {
+        // A vertical drop just beyond a horizontal segment must hit its round cap.
+        var f = Field(3);
+        f.pegs = new PegData[0];
+        f.left = new [] { new RailPoint(100,100), new RailPoint(300,100) };
+        f.right = new [] { new RailPoint(500,0), new RailPoint(500,400) };
+        f.entry = 90;
+        f.wells = new [] { 450f };
+        var s = new BallSimulation(f,300 + f.radius*.5f);
+        s.AdvanceTo(.45);
+        if (s.X <= 300 + f.radius*.5f || s.Y >= 100) throw new Exception("Cap");
+        Console.WriteLine("Rounded endpoint OK");
     }
 
     static void Main()
     {
+        CheckEndpoint();
         foreach (int n in new [] { 3, 7, 20 })
         {
             var f = Field(n);
+            Edges(f);
+            // Exact symmetry and previously failing dense-board launches.
+            var starts = n == 20 ? new[] { f.startX, 294.430542f, 300.335236f, 304.732941f } : new[] { f.startX };
+            foreach (float start in starts)
+            {
+                var baked = new BallSimulation(f, start);
+                baked.AdvanceTo(BallSimulation.Limit);
+                var replay = new BallSimulation(f, start);
+                for (int i=1; replay.Result==Outcome.Flying; i++) replay.AdvanceTo(i/60d);
+                if (baked.Result != Outcome.Landed || baked.Well != replay.Well || baked.Time != replay.Time)
+                    throw new Exception("Settling contact at " + start);
+                Console.WriteLine($"X={start:R} well={baked.Well} time={baked.Time:F6} replay OK");
+            }
             var bank = TrackBaker.Bake(f, "");
             Console.WriteLine(n + " | " + bank.Report);
             double max = 0;

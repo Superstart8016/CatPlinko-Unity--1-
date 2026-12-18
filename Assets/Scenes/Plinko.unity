@@ -4621,114 +4621,114 @@ MonoBehaviour:
   gravityScale: 0.85
   bounciness: 0.8
   bank:
-    key: 0547963275e8cbe06aa4e0eae961f87e
+    key: bd293dafd6e574eee80d614466e06661
     groups:
     - tracks:
-      - x: 338.88022
-        duration: 3.8957305
-      - x: 287.72958
-        duration: 2.0539055
-      - x: 270.9956
-        duration: 3.4959686
-      - x: 262.32886
-        duration: 1.9453636
-      - x: 330.2807
-        duration: 2.1909137
-      - x: 283.43875
-        duration: 4.9717045
-      - x: 309.62463
-        duration: 3.6121044
-      - x: 334.53333
-        duration: 3.5278192
-      - x: 285.88846
-        duration: 1.1287115
-      - x: 344.29413
-        duration: 1.979522
-    - tracks:
+      - x: 339.71262
+        duration: 3.170568
       - x: 267.7344
-        duration: 1.5357304
-      - x: 334.33353
-        duration: 1.9127418
-      - x: 292.32312
-        duration: 3.5503087
-      - x: 304.57178
-        duration: 2.825437
-      - x: 286.85806
-        duration: 2.473108
-      - x: 311.44427
-        duration: 3.4394548
-      - x: 346.4474
-        duration: 2.7423387
-      - x: 328.7497
-        duration: 3.429054
-      - x: 334.798
-        duration: 2.373484
-      - x: 283.45682
-        duration: 2.4218183
+        duration: 4.0851727
+      - x: 295.11255
+        duration: 2.6494102
+      - x: 267.96936
+        duration: 3.1465979
+      - x: 337.12198
+        duration: 2.7976582
+      - x: 296.49622
+        duration: 2.5735786
+      - x: 313.57874
+        duration: 1.8215028
+      - x: 293.50348
+        duration: 1.1085241
+      - x: 311.46756
+        duration: 2.0832253
+      - x: 310.08075
+        duration: 1.8947104
     - tracks:
-      - x: 285.48453
-        duration: 1.6824088
-      - x: 314.9085
-        duration: 2.8862348
-      - x: 328.93893
-        duration: 3.2412722
-      - x: 338.2172
-        duration: 1.8036975
-      - x: 331.17493
-        duration: 1.5970099
-      - x: 284.00058
-        duration: 1.5022502
-      - x: 289.1651
-        duration: 2.4143448
-      - x: 307.7378
-        duration: 4.9855695
-      - x: 268.70462
-        duration: 3.6480148
-      - x: 314.73743
-        duration: 4.2580876
+      - x: 339.58014
+        duration: 1.3703485
+      - x: 262.32886
+        duration: 1.968911
+      - x: 267.60092
+        duration: 3.097985
+      - x: 270.68192
+        duration: 1.624187
+      - x: 297.85242
+        duration: 1.8903606
+      - x: 341.1556
+        duration: 2.7900434
+      - x: 297.63458
+        duration: 1.3401973
+      - x: 345.8505
+        duration: 2.7253985
+      - x: 295.46924
+        duration: 1.1302394
+      - x: 342.71835
+        duration: 1.3303013
     - tracks:
       - x: 274.924
-        duration: 3.4055855
-      - x: 339.71262
-        duration: 2.8761978
-      - x: 339.58014
-        duration: 1.6023868
-      - x: 318.44064
-        duration: 2.3349524
-      - x: 277.90375
-        duration: 4.044245
-      - x: 296.17712
-        duration: 2.9160967
-      - x: 305.86252
-        duration: 3.6642952
-      - x: 295.11255
-        duration: 1.6914103
-      - x: 262.39114
-        duration: 4.560577
-      - x: 324.4893
-        duration: 4.1362996
-    - tracks:
+        duration: 0.92922795
+      - x: 285.48453
+        duration: 0.92922795
       - x: 346.19754
-        duration: 3.7332227
+        duration: 2.9785092
+      - x: 318.44064
+        duration: 0.92922795
+      - x: 334.33353
+        duration: 0.92922795
+      - x: 277.90375
+        duration: 0.92922795
+      - x: 304.57178
+        duration: 2.9354355
       - x: 271.95044
-        duration: 2.2771125
+        duration: 0.92922795
+      - x: 287.72958
+        duration: 0.92922795
       - x: 304.84186
-        duration: 3.46686
+        duration: 3.560226
+    - tracks:
+      - x: 270.9956
+        duration: 2.3857493
+      - x: 305.86252
+        duration: 3.047172
+      - x: 261.27805
+        duration: 3.8142495
+      - x: 309.62463
+        duration: 3.8335686
+      - x: 311.44427
+        duration: 2.0917249
+      - x: 307.7378
+        duration: 1.3539041
+      - x: 268.70462
+        duration: 2.1120212
+      - x: 344.29413
+        duration: 1.6884629
+      - x: 342.4896
+        duration: 1.4798611
+      - x: 268.51456
+        duration: 1.9334277
+    - tracks:
+      - x: 314.9085
+        duration: 2.4362972
+      - x: 292.32312
+        duration: 2.7353802
+      - x: 338.88022
+        duration: 4.6332555
+      - x: 296.17712
+        duration: 3.4869766
+      - x: 338.2172
+        duration: 3.6374984
       - x: 313.83792
-        duration: 4.0132937
-      - x: 274.44653
-        duration: 3.9208102
-      - x: 273.3251
-        duration: 2.8340757
-      - x: 328.0791
-        duration: 2.756192
-      - x: 267.96936
-        duration: 1.6849967
-      - x: 332.88593
-        duration: 2.9014318
+        duration: 1.321017
+      - x: 271.12943
+        duration: 2.4016128
+      - x: 269.59564
+        duration: 1.2969241
+      - x: 314.73743
+        duration: 1.0884919
       - x: 263.86487
-        duration: 4.096088
-    attempts: 56
+        duration: 2.8178606
+    attempts: 164
     stuck: 0
     escaped: 0
     timeout: 0

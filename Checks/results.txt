@@ -1,15 +1,28 @@
-﻿3 | Бросков 10, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10
-30/60/144 FPS: 30 OK, max float error 0,0858 us
-7 | Бросков 56, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10
-30/60/144 FPS: 150 OK, max float error 0,2254 us
-E4 start=0,0000 expected=3 actual=3 delta=0,000215 ms frame=14,43 ms
-F4 start=1,1750 expected=4 actual=4 delta=0,000040 ms frame=14,43 ms
-D4 start=2,6853 expected=2 actual=2 delta=-0,000015 ms frame=14,43 ms
-G4 start=3,5506 expected=5 actual=5 delta=0,000034 ms frame=14,43 ms
-C4 start=3,6069 expected=1 actual=1 delta=0,000058 ms frame=14,43 ms
-E4 start=4,4833 expected=3 actual=3 delta=0,000037 ms frame=14,43 ms
-C4 start=5,6069 expected=1 actual=1 delta=0,000058 ms frame=14,43 ms
-0=miss, 1..5 wells: 7, 1853, 1945, 2365, 2025, 1805
-flying, landed, stuck, escaped, timeout: 0, 9993, 7, 0, 0
-20 | Бросков 348, застряли 5, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
-30/60/144 FPS: 540 OK, max float error 0,4220 us
+﻿Rounded endpoint OK
+extra clearance 3,000 px
+2000 drops: left=104 right=105 stuck=0 timeout=0 escaped=0 edgeFailures=0
+X=304 well=1 time=7,664856 replay OK
+3 | Бросков 10, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10
+30/60/144 FPS: 30 OK, max float error 0,1159 us
+extra clearance 3,000 px
+2000 drops: left=25 right=25 stuck=0 timeout=0 escaped=0 edgeFailures=0
+X=304 well=3 time=6,758966 replay OK
+7 | Бросков 138, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10
+30/60/144 FPS: 150 OK, max float error 0,1191 us
+E4 start=0,0000 expected=3 actual=3 delta=-0,000046 ms frame=6,44 ms
+F4 start=0,4767 expected=4 actual=4 delta=0,000119 ms frame=6,44 ms
+D4 start=1,7122 expected=2 actual=2 delta=-0,000062 ms frame=6,44 ms
+C4 start=2,2017 expected=1 actual=1 delta=0,000028 ms frame=6,44 ms
+G4 start=2,7217 expected=5 actual=5 delta=0,000049 ms frame=6,44 ms
+E4 start=3,6310 expected=3 actual=3 delta=0,000018 ms frame=6,44 ms
+C4 start=4,2017 expected=1 actual=1 delta=0,000028 ms frame=6,44 ms
+0=miss, 1..5 wells: 0, 1096, 1042, 5693, 1065, 1104
+flying, landed, stuck, escaped, timeout: 0, 10000, 0, 0, 0
+extra clearance 3,000 px
+2000 drops: left=11 right=7 stuck=0 timeout=0 escaped=0 edgeFailures=0
+X=304 well=13 time=8,486458 replay OK
+X=294,430542 well=14 time=9,390409 replay OK
+X=300,335236 well=6 time=6,297340 replay OK
+X=304,732941 well=6 time=12,043994 replay OK
+20 | Бросков 737, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
+30/60/144 FPS: 540 OK, max float error 0,4214 us

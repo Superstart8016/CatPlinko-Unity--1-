@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 // Board-local pixels, positive Y down. The array index is the peg's stable ID.
 [Serializable]
@@ -17,9 +17,16 @@ public sealed class Playfield
     public PegData[] pegs;
     public float[] wells;
     public float pitch, entry, startX, startY, spread, gravity, elasticity, radius;
-    public double Left => wells[0] - pitch * .5 + radius;
-    public double Right => wells[wells.Length - 1] + pitch * .5 - radius;
-    public float Sample(double u) => (float)(startX + (u - .5) * spread * Math.Min(pitch, Right - Left));
+    public RailPoint[] left, right;
+    public float Sample(double u) => (float)(startX + (u - .5) * spread * pitch);
+
+    public void BuildGuides(BoardLayout layout)
+    {
+        left = layout.Guide();
+        right = new RailPoint[left.Length];
+        for (int i = 0; i < left.Length; i++)
+            right[i] = new RailPoint(608 - left[i].x, left[i].y);
+    }
 
     public int WellAt(double x)
     {
@@ -33,7 +40,7 @@ public enum Outcome { Flying, Landed, Stuck, Escaped, Timeout }
 
 public sealed class BallSimulation
 {
-    public const double Limit = 12;
+    public const double Limit = 18;
     readonly Playfield field;
     double x, y, vx, vy, epoch, next, nx, ny;
     int hits;
@@ -49,7 +56,7 @@ public sealed class BallSimulation
         this.field = field;
         X = x = start;
         Y = y = field.startY;
-        if (x < field.Left || x > field.Right || y >= field.entry)
+        if (x < field.left[0].x || x > field.right[0].x || y >= field.entry)
             Result = Outcome.Escaped;
         else FindNext();
     }
@@ -81,6 +88,17 @@ public sealed class BallSimulation
             double impulse = (1 + field.elasticity) * (vx * nx + vy * ny);
             vx -= impulse * nx;
             vy -= impulse * ny;
+            // Resolve settling contact before diminishing bounces collapse to zero time.
+            // A subpixel separation keeps the next ballistic arc outside the surface.
+            if (ny < 0 && vx*nx + vy*ny < 2)
+            {
+                const double skin = .02;
+                x += nx * skin;
+                y += ny * skin;
+                // Break exact symmetry at the unstable crown without random impulses.
+                if (Math.Abs(nx) < 1e-7 && Math.Abs(vx) < 1e-7)
+                    x += skin;
+            }
             FindNext();
         }
         Time = age;
@@ -92,34 +110,72 @@ public sealed class BallSimulation
     void FindNext()
     {
         double g = field.gravity;
-        next = (Math.Sqrt(vy * vy + 2 * g * (field.entry - y)) - vy) / g;
+        // A cat outside the mouths at the top can still enter from the side.
+        double bottom = field.left[field.left.Length - 1].y;
+        next = (Math.Sqrt(vy * vy + 2 * g * (bottom - y)) - vy) / g;
         entry = true;
-        // Strict comparison gives ties to entry, then wall, then lowest peg ID.
+        double disc = vy * vy + 2 * g * (field.entry - y);
+        if (disc >= 0)
+        {
+            double t = (Math.Sqrt(disc) - vy) / g;
+            if (t >= 0 && field.WellAt(x + vx*t) != 0) next = t;
+        }
         if (vx != 0)
         {
-            double wall = ((vx < 0 ? field.Left : field.Right) - x) / vx;
-            if (wall < next)
-            {
-                next = Math.Max(0, wall);
-                nx = vx < 0 ? 1 : -1;
-                ny = 0;
-                entry = false;
-            }
+            double edge = vx > 0 ? field.wells[0] - field.pitch*.5 :
+                field.wells[field.wells.Length - 1] + field.pitch*.5;
+            double t = (edge - x) / vx;
+            if (t >= 0 && t < next && Height(t) >= field.entry) next = t;
         }
+        // Equal times retain entry, then left rail, right rail, then peg ID.
         double top = vy < 0 ? y - vy * vy / (2 * g) : y;
+        Rail(field.left, 1, top);
+        Rail(field.right, -1, top);
         foreach (var peg in field.pegs)
+            Circle(peg.x, peg.y, field.radius + peg.radius, top);
+    }
+
+    void Rail(RailPoint[] points, int side, double top)
+    {
+        double r = field.radius;
+        for (int i = 0; i < points.Length; i++)
         {
-            double r = field.radius + peg.radius;
-            double dx = x - peg.x, dy = y - peg.y;
-            if (peg.y + r < top || peg.y - r > Math.Max(y, Height(next)) ||
-                (dx > r && dx + vx * next > r) || (dx < -r && dx + vx * next < -r)) continue;
-            double t = Contact(dx, dy, r, g);
-            if (t >= next) continue;
+            var a = points[i];
+            Circle(a.x, a.y, r, top);
+            if (i == 0) continue;
+            var b = points[i-1];
+            if (a.y + r < top || b.y - r > Math.Max(y, Height(next))) continue;
+            double dx = (double)a.x - b.x, dy = (double)a.y - b.y;
+            double length = Math.Sqrt(dx*dx + dy*dy);
+            double ux = side * dy / length, uy = -side * dx / length;
+            // Signed distance to the inward offset line is quadratic.
+            double c = (x-b.x)*ux + (y-b.y)*uy - r;
+            double v = vx*ux + vy*uy, acc = field.gravity*uy;
+            double d = v*v - 2*acc*c;
+            if (d <= 0) continue;
+            double root = Math.Sqrt(d);
+            double t = v < 0 ? 2*c/(root-v) : acc == 0 ? -1 : (-v-root)/acc;
+            if (t <= 1e-10 || t >= next) continue;
+            double along = (x+vx*t-b.x)*dx + (Height(t)-b.y)*dy;
+            if (along < 0 || along > length*length) continue;
             next = t;
-            nx = (dx + vx * t) / r;
-            ny = (Height(t) - peg.y) / r;
+            nx = ux;
+            ny = uy;
             entry = false;
         }
+    }
+
+    void Circle(double px, double py, double r, double top)
+    {
+        double dx = x - px, dy = y - py;
+        if (py + r < top || py - r > Math.Max(y, Height(next)) ||
+            (dx > r && dx + vx * next > r) || (dx < -r && dx + vx * next < -r)) return;
+        double t = Contact(dx, dy, r, field.gravity);
+        if (t >= next) return;
+        next = t;
+        nx = (dx + vx*t)/r;
+        ny = (Height(t)-py)/r;
+        entry = false;
     }
 
     // Isolate the quartic's decreasing intervals. Its cubic derivative is

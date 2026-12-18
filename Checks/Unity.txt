@@ -1,17 +1,44 @@
-﻿QUEUE 7 pause 0,55
-MEOW 1
-C4 start=3,3569 expected=1 actual=1 delta=0,000058 ms frame=0,08 ms
-TONE 1
-E4 start=0,0000 expected=3 actual=3 delta=0,000215 ms frame=0,07 ms
-TONE 3
-G4 start=3,8006 expected=5 actual=5 delta=0,000034 ms frame=0,10 ms
-TONE 5
-F4 start=1,4250 expected=4 actual=4 delta=0,000040 ms frame=0,09 ms
-TONE 4
-D4 start=4,9498 expected=2 actual=2 delta=0,000011 ms frame=0,18 ms
-TONE 2
-C4 start=2,0139 expected=1 actual=1 delta=-0,000062 ms frame=0,06 ms
-TONE 1
-E4 start=6,0333 expected=3 actual=3 delta=0,000037 ms frame=0,13 ms
-TONE 3
-DEMO FINISHED
+﻿Бросков 164, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10
+Бросков 10, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10
+GUIDE size=3 wells=1 segments=21 key=70a78c3a14f414379cb221662733bec1
+C4 start=2,0384 expected=1 actual=1 delta=0,000007 ms frame=0,05 ms
+GUIDE tone=1 intervalErrorMs=0,000
+C4 start=0,0000 expected=1 actual=1 delta=0,000003 ms frame=0,16 ms
+GUIDE tone=1 intervalErrorMs=0,110
+C4 start=3,0884 expected=1 actual=1 delta=0,000007 ms frame=0,11 ms
+GUIDE tone=1 intervalErrorMs=-0,056
+C4 start=1,0500 expected=1 actual=1 delta=0,000003 ms frame=0,16 ms
+GUIDE tone=1 intervalErrorMs=0,053
+Бросков 164, застряли 0, вылетели 0, превышено время 0. Сохранено по лункам 10, 10, 10, 10, 10
+GUIDE size=7 wells=5 segments=28 key=6444eff06b44e9cec0eea13c054b71af
+C4 start=3,0247 expected=1 actual=1 delta=0,000028 ms frame=0,05 ms
+GUIDE tone=1 intervalErrorMs=0,000
+G4 start=0,0000 expected=5 actual=5 delta=0,000005 ms frame=0,26 ms
+GUIDE tone=5 intervalErrorMs=0,212
+C4 start=4,0747 expected=1 actual=1 delta=0,000028 ms frame=0,06 ms
+GUIDE tone=1 intervalErrorMs=-0,199
+G4 start=1,0500 expected=5 actual=5 delta=0,000005 ms frame=0,11 ms
+GUIDE tone=5 intervalErrorMs=0,044
+Бросков 737, застряли 7, вылетели 0, превышено время 1. Сохранено по лункам 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
+GUIDE size=20 wells=18 segments=28 key=69f8d28159c316af7ac8b19a15f1ed92
+C4 start=5,3378 expected=1 actual=1 delta=-0,000013 ms frame=0,47 ms
+GUIDE tone=1 intervalErrorMs=0,000
+F6 start=0,0000 expected=18 actual=18 delta=-0,000096 ms frame=0,37 ms
+GUIDE tone=18 intervalErrorMs=-0,097
+C4 start=6,3878 expected=1 actual=1 delta=-0,000013 ms frame=0,11 ms
+GUIDE tone=1 intervalErrorMs=-0,264
+F6 start=1,0500 expected=18 actual=18 delta=-0,000096 ms frame=0,35 ms
+GUIDE tone=18 intervalErrorMs=0,242
+GUIDE finished failed=False
+CHECK size=7 key=6444eff06b44e9cec0eea13c054b71af
+extra clearance 3,000 px
+2000 drops: left=25 right=24 stuck=0 timeout=0 escaped=0 edgeFailures=0
+CHECK replay OK 150
+CHECK size=3 key=70a78c3a14f414379cb221662733bec1
+extra clearance 3,000 px
+2000 drops: left=104 right=105 stuck=0 timeout=0 escaped=0 edgeFailures=0
+CHECK replay OK 30
+CHECK size=20 key=69f8d28159c316af7ac8b19a15f1ed92
+extra clearance 3,000 px
+2000 drops: left=11 right=7 stuck=13 timeout=1 escaped=0 edgeFailures=0
+CHECK replay OK 540
