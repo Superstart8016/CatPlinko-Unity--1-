@@ -1,16 +1,21 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class KittenSpawner : MonoBehaviour
 {
-    public enum DropMode { Queue, FreeFall, Random, Circle, Music }
+    public enum DropMode
+    {
+        [InspectorName("Моя очередь")] Queue,
+        [InspectorName("Свободное падение")] FreeFall,
+        [InspectorName("Случайная лунка")] Random,
+        [InspectorName("По кругу")] Circle
+    }
     [SerializeField] PlinkoBoard board;
     [SerializeField] RectTransform kittens;
     [SerializeField] KittenRoute kittenPrefab;
     [SerializeField] DropMode mode;
     [SerializeField] PlinkoPhysicsBoard physicsBoard;
-    [SerializeField] Beat[] phrase = Melody.Demo();
     readonly CustomQueue queue = new CustomQueue();
     readonly RoundRobin circle = new RoundRobin();
     readonly RandomWell random = new RandomWell();
@@ -23,11 +28,12 @@ public sealed class KittenSpawner : MonoBehaviour
     public event Action QueueChanged;
     public bool Auto { get; private set; }
     public DropMode Mode => mode;
-    public bool Music => mode == DropMode.Music;
+    public bool InQueue => mode == DropMode.Queue;
+    public int Cursor => cursor;
+    public Beat Step(int index) => queue.steps[index];
     public bool Playing => plan != null;
-    public bool CanUndoSelection => mode == DropMode.Queue && queue.numbers.Count > 0;
-    public int SequenceLength => CanUndoSelection ? queue.numbers.Count :
-        mode == DropMode.Queue || mode == DropMode.Circle ? board.WellCount : 0;
+    public bool CanUndoSelection => InQueue && !Playing && queue.steps.Count > 0;
+    public int SequenceLength => InQueue ? queue.steps.Count : mode == DropMode.Circle ? board.WellCount : 0;
     public string Message { get; private set; }
     ISpawnFunction Strategy => mode == DropMode.Queue ? (ISpawnFunction)queue :
         mode == DropMode.Random ? (ISpawnFunction)random : circle;
@@ -42,7 +48,7 @@ public sealed class KittenSpawner : MonoBehaviour
 
     void Check()
     {
-        Message = Music ? Melody.Error(phrase, physicsBoard.Bank) : null;
+        Message = InQueue && SequenceLength > 0 ? Melody.Error(queue.Phrase(), physicsBoard.Bank) : null;
         if (SequenceLength > 0 && !physicsBoard.Bank.Has(Upcoming(0)))
             Message = $"Нет треков для лунки {Upcoming(0)}";
     }
@@ -58,7 +64,9 @@ public sealed class KittenSpawner : MonoBehaviour
 
     public void SetMode(DropMode value)
     {
-        if (active == DropMode.Music || value == DropMode.Music) Clear();
+        if (active == value) return;
+        if (Playing) Clear();
+        Auto = false;
         mode = active = value;
         cursor = 0;
         physicsBoard.Prepare();
@@ -68,9 +76,9 @@ public sealed class KittenSpawner : MonoBehaviour
 
     public void SelectWell(int number)
     {
-        if (mode != DropMode.Queue) return;
+        if (!InQueue || Playing || number < 1 || number > board.WellCount) return;
         if (!CanUndoSelection) cursor = 0;
-        queue.numbers.Add(number);
+        queue.steps.Add(new Beat((Pitch)number, .5f));
         Check();
         QueueChanged?.Invoke();
     }
@@ -78,8 +86,8 @@ public sealed class KittenSpawner : MonoBehaviour
     public void UndoWellSelection()
     {
         if (!CanUndoSelection) return;
-        queue.numbers.RemoveAt(queue.numbers.Count - 1);
-        cursor %= SequenceLength;
+        queue.steps.RemoveAt(SequenceLength - 1);
+        if (cursor >= SequenceLength) cursor = 0;
         Check();
         QueueChanged?.Invoke();
     }
@@ -88,27 +96,42 @@ public sealed class KittenSpawner : MonoBehaviour
     {
         Clear();
         board.SetSize(size);
-        queue.numbers.RemoveAll(w => w > board.WellCount);
+        queue.steps.RemoveAll(step => (int)step.note > board.WellCount);
         physicsBoard.Prepare();
         Check();
+    }
+
+    public void ChangePause(int index, int ticks)
+    {
+        if (!InQueue || Playing || index <= 0 || index >= SequenceLength) return;
+        var step = Step(index);
+        step.seconds = Mathf.Clamp(Mathf.RoundToInt(step.seconds * 20) + ticks, 1, 200) / 20f;
+        queue.steps[index] = step;
+        QueueChanged?.Invoke();
+    }
+
+    public void PlayQueue()
+    {
+        if (!CanUndoSelection) return;
+        physicsBoard.Prepare();
+        Check();
+        if (Message == null)
+        {
+            plan = Melody.Plan(queue.Phrase(), physicsBoard.Bank);
+            pending = 0;
+            origin = Time.timeAsDouble;
+        }
+        QueueChanged?.Invoke();
     }
 
     public void Spawn() => Drop(Time.timeAsDouble);
 
     void Drop(double now)
     {
+        if (Playing || (InQueue && SequenceLength == 0)) return;
         physicsBoard.Prepare();
         Check();
-        if (Music)
-        {
-            if (!Playing && Message == null)
-            {
-                plan = Melody.Plan(phrase, physicsBoard.Bank);
-                pending = 0;
-                origin = now;
-            }
-        }
-        else if (mode == DropMode.FreeFall)
+        if (mode == DropMode.FreeFall)
             Launch(physicsBoard.Field.Sample(UnityEngine.Random.value), now, null);
         else
         {
@@ -139,7 +162,7 @@ public sealed class KittenSpawner : MonoBehaviour
 
     public void ToggleAuto()
     {
-        Auto = !Music && !Auto;
+        Auto = !InQueue && !Auto;
         nextAuto = Time.timeAsDouble + .2;
     }
 

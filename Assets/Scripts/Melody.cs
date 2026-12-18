@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 public enum Pitch { C4=1,D4,E4,F4,G4,A4,B4,C5,D5,E5,F5,G5,A5,B5,C6,D6,E6,F6 }
@@ -69,8 +69,21 @@ public class RoundRobin : ISpawnFunction
 }
 public class CustomQueue : ISpawnFunction
 {
-    public readonly List<int> numbers = new List<int>();
-    public int Pick(int index,int count) => numbers.Count == 0 ? index % count + 1 : numbers[index % numbers.Count];
+    public readonly List<Beat> steps = new List<Beat>();
+    public int Pick(int index,int count) => (int)steps[index % steps.Count].note;
+
+    // Each step stores its delay from the previous note in seconds.
+    public Beat[] Phrase()
+    {
+        var result = steps.ToArray();
+        float time = 0;
+        for (int i = 0; i < result.Length; i++)
+        {
+            if (i > 0) time += result[i].seconds;
+            result[i].seconds = time;
+        }
+        return result;
+    }
 }
 public class RandomWell : ISpawnFunction
 {

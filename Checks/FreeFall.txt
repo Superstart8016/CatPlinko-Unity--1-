@@ -1,0 +1,19 @@
+﻿CHECK mode=FreeFall
+CHECK saved X=338,880219 well=1 duration=3,895730000 oneStep=3,895730530581
+CHECK fps=30 well=1 time=3,895730530581 diff_us=0,035129
+CHECK fps=60 well=1 time=3,895730530581 diff_us=0,035129
+CHECK fps=144 well=1 time=3,895730530581 diff_us=0,035129
+CHECK fps=0 well=1 time=3,895730530581 diff_us=0,035129
+CHECK launch 1 BallSimulation start=0,200083 x=261,323334 y=10,000000 well=0
+CHECK launch 2 BallSimulation start=0,400083 x=296,968018 y=10,000003 well=0
+CHECK launch 3 BallSimulation start=0,600083 x=319,077362 y=10,000000 well=0
+CHECK launch 4 BallSimulation start=0,800083 x=297,561951 y=10,000001 well=0
+CHECK launch 5 BallSimulation start=1,000083 x=286,246002 y=10,000018 well=0
+CHECK launch 6 BallSimulation start=1,200083 x=316,181183 y=10,000025 well=0
+CHECK finish well=2 time=3,067974882
+CHECK finish well=1 time=3,365052781
+CHECK finish well=3 time=2,569824953
+CHECK finish well=1 time=2,990845200
+CHECK finish well=1 time=1,095555846
+CHECK finish well=2 time=3,802652142
+CHECK meows=6 tones=0 auto=False

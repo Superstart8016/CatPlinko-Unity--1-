@@ -4583,21 +4583,6 @@ MonoBehaviour:
   kittenPrefab: {fileID: 3717713111494439110, guid: 7cf52d2d16f205942b168bcde22e26e6, type: 3}
   mode: 1
   physicsBoard: {fileID: 1440880152}
-  phrase:
-  - note: 1
-    seconds: 0
-  - note: 3
-    seconds: 0.25
-  - note: 5
-    seconds: 0.5
-  - note: 4
-    seconds: 1
-  - note: 3
-    seconds: 1.25
-  - note: 2
-    seconds: 1.5
-  - note: 1
-    seconds: 2
 --- !u!224 &1440880151
 RectTransform:
   m_ObjectHideFlags: 0
